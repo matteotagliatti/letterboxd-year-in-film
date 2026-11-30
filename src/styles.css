@@ -1,0 +1,19 @@
+@import 'tailwindcss' source('.');
+@source '../index.html';
+
+@theme {
+  --color-canvas: #14181c;
+  --color-panel: #232b34;
+  --color-card: #2c3440;
+  --color-line: #24303c;
+  --color-edge: #445566;
+  --color-body: #99aabb;
+  --color-muted: #667788;
+  --color-green: #00e054;
+  --color-blue: #40bcf4;
+  --color-orange: #ff8000;
+  --color-danger: #ff6060;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-num: Georgia, 'Times New Roman', serif;
+}

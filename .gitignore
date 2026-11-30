@@ -1,0 +1,8 @@
+node_modules
+dist
+*.zip
+/letterboxd-*/
+*.local
+.DS_Store
+.tanstack
+/REFERENCE
