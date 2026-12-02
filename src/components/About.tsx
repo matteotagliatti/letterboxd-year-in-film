@@ -8,11 +8,11 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'How do I export my Letterboxd data?',
-    a: <>Go to <ExternalLink href="https://letterboxd.com/settings/data/">letterboxd.com/settings/data</ExternalLink>, click "Export your data", and you will get a <code>letterboxd-*</code> folder. Drop the whole folder in the box above, or click to choose it. If your browser saved it as a zip, unzip it first.</>,
+    a: <>Go to <ExternalLink href="https://letterboxd.com/settings/data/">letterboxd.com/settings/data</ExternalLink>, click "Export your data", and you will get a <code>letterboxd-*</code> folder or a .zip file (usually on mobile). Drop either one in the box above, or use the links in it to choose it - no need to unzip.</>,
   },
   {
     q: 'Is my data uploaded anywhere?',
-    a: <>No. The folder is read and processed entirely in your browser - it is never sent to a server, and there is no server to send it to; this is a static page. The only outbound requests are film <em>titles</em>, looked up to fetch posters, runtimes, genres and cast. Your ratings, reviews, diary dates and watchlist stay on your machine.</>,
+    a: <>No. The export is read and processed entirely in your browser - it is never sent to a server, and there is no server to send it to; this is a static page. The only outbound requests are film <em>titles</em>, looked up to fetch posters, runtimes, genres and cast. Your ratings, reviews, diary dates and watchlist stay on your machine.</>,
   },
   {
     q: 'Which years can I look at?',

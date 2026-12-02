@@ -5,7 +5,7 @@ import { About } from '../components/About'
 import { LookupProgress } from '../components/LookupProgress'
 import { Button, ExternalLink, Panel, PanelTitle, Text } from '../components/ui'
 import { filmCache } from '../lib/cache'
-import { folderFromDrop, folderFromInput, readExportFolder, type ExportFolder } from '../lib/folder'
+import { folderFromDrop, folderFromInput, folderFromZip, readExportFolder, type ExportFolder } from '../lib/folder'
 import { errorMessage, metaQuery } from '../lib/queries'
 import { createSession, sessionStore } from '../lib/session'
 
@@ -48,17 +48,21 @@ function Setup() {
     setFolder(chosen)
     setNotice(null)
   }
-  const onDrop = async (ev: DragEvent) => {
-    ev.preventDefault()
-    setDragging(false)
+  const load = async (get: () => Promise<ExportFolder | null>, failText: string) => {
     try {
-      const dropped = await folderFromDrop(ev.dataTransfer)
-      if (dropped) choose(dropped)
-      else setNotice({ text: 'Please drop the whole export folder (unzip it first if you have a .zip).', ok: false })
+      const loaded = await get()
+      if (loaded) choose(loaded)
+      else setNotice({ text: failText, ok: false })
     } catch (e) {
       setNotice({ text: errorMessage(e), ok: false })
     }
   }
+  const onDrop = (ev: DragEvent) => {
+    ev.preventDefault()
+    setDragging(false)
+    return load(() => folderFromDrop(ev.dataTransfer), 'Please drop the whole export folder or its .zip file.')
+  }
+  const pickLink = 'cursor-pointer text-blue underline decoration-blue/50 underline-offset-2 hover:text-green focus-within:text-green'
 
   if (build.isPending) return <LookupProgress tmdb={!!apiKey.trim()} />
 
@@ -70,21 +74,35 @@ function Setup() {
         <Text>
           1. Export your data from{' '}
           <ExternalLink href="https://letterboxd.com/settings/data/">letterboxd.com/settings/data</ExternalLink>{' '}
-          and drop the whole folder here:
+          and drop the whole folder (or the .zip) here:
         </Text>
-        <label
+        <div
           id="drop-zone"
-          className={`relative my-3 block cursor-pointer rounded-lg border-2 border-dashed p-10 text-center focus-within:border-blue ${folder || dragging ? 'border-green text-white' : 'border-edge'}`}
+          className={`relative my-3 rounded-lg border-2 border-dashed p-10 text-center focus-within:border-blue ${folder || dragging ? 'border-green text-white' : 'border-edge'}`}
           onDragOver={ev => { ev.preventDefault(); setDragging(true) }}
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
         >
-          {folder ? `Ready: ${folder.name}` : <>Drop your <code>letterboxd-*</code> folder here or click to browse</>}
-          <input
-            type="file" webkitdirectory="" className="sr-only" aria-label="Letterboxd export folder"
-            onChange={ev => { const picked = ev.target.files && folderFromInput(ev.target.files); if (picked) choose(picked) }}
-          />
-        </label>
+          <p>{folder ? `Ready: ${folder.name}` : <>Drop your <code>letterboxd-*</code> folder or .zip here</>}</p>
+          <p className="mt-2 text-muted">
+            or choose a{' '}
+            <label className={pickLink}>
+              folder
+              <input
+                type="file" webkitdirectory="" className="sr-only" aria-label="Letterboxd export folder"
+                onChange={ev => { const list = ev.target.files; if (list?.length) load(async () => folderFromInput(list), 'That folder is empty.'); ev.target.value = '' }}
+              />
+            </label>
+            {' '}or a{' '}
+            <label className={pickLink}>
+              .zip file
+              <input
+                type="file" accept=".zip,application/zip" className="sr-only" aria-label="Letterboxd export .zip"
+                onChange={ev => { const zip = ev.target.files?.[0]; if (zip) load(() => folderFromZip(zip), ''); ev.target.value = '' }}
+              />
+            </label>
+          </p>
+        </div>
         <details className="my-4">
           <summary className="cursor-pointer text-muted in-open:mb-2 in-open:text-white">Optional: use TMDB for more detail</summary>
           <p className="mt-2.5 mb-3.5 text-muted">
